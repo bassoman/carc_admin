@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Finance - Treasurer",
+    "type": "mysql",
+    "host": "mysql",
+    "port": 3306,
+    "user": "${TREASURER_USER}",
+    "password": "${TREASURER_PASS}",
+    "database": "finance"
+  },
+  {
+    "name": "Members - Secretary",
+    "type": "mysql",
+    "host": "mysql",
+    "port": 3306,
+    "user": "${SECRETARY_USER}",
+    "password": "${SECRETARY_PASS}",
+    "database": "members"
+  },
+  {
+    "name": "Events - Manager",
+    "type": "mysql",
+    "host": "mysql",
+    "port": 3306,
+    "user": "${EVENTS_USER}",
+    "password": "${EVENTS_PASS}",
+    "database": "events"
+  },
+  {
+    "name": "Auditor - Read Only",
+    "type": "mysql",
+    "host": "mysql",
+    "port": 3306,
+    "user": "${AUDITOR_USER}",
+    "password": "${AUDITOR_PASS}",
+    "database": "finance"
+  }
+]

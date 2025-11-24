@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: carc_mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      TREASURER_USER: ${TREASURER_USER:-treasurer}
+      TREASURER_PASS: ${TREASURER_PASS:-treasurer_pass}
+      SECRETARY_USER: ${SECRETARY_USER:-secretary}
+      SECRETARY_PASS: ${SECRETARY_PASS:-secretary_pass}
+      EVENTS_USER: ${EVENTS_USER:-events_mgr}
+      EVENTS_PASS: ${EVENTS_PASS:-events_pass}
+      AUDITOR_USER: ${AUDITOR_USER:-auditor}
+      AUDITOR_PASS: ${AUDITOR_PASS:-auditor_pass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - carc_mysql_data:/var/lib/mysql
+      - ./init-scripts:/docker-entrypoint-initdb.d
+
+  omnidb:
+    build:
+      context: ./omnidb
+      dockerfile: Dockerfile
+    container_name: carc_omnidb_app
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+    volumes:
+      - carc_omnidb_data:/root/.omnidb
+      - ./omnidb-connections:/root/.omnidb/connections
+
+volumes:
+  carc_mysql_data:
+  carc_omnidb_data:
