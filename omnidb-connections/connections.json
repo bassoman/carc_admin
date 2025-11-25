@@ -15,7 +15,7 @@
     "port": 3306,
     "user": "${SECRETARY_USER}",
     "password": "${SECRETARY_PASS}",
-    "database": "members"
+    "database": "membership"
   },
   {
     "name": "Events - Manager",
