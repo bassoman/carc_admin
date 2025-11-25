@@ -16,14 +16,14 @@ services:
       AUDITOR_USER: ${AUDITOR_USER:-auditor}
       AUDITOR_PASS: ${AUDITOR_PASS:-auditor_pass}
     ports:
-      - "3306:3306"
+      - "33066:3306"
     volumes:
       - carc_mysql_data:/var/lib/mysql
       - ./init-scripts:/docker-entrypoint-initdb.d
 
   omnidb:
     build:
-      context: ./omnidb
+      context: .
       dockerfile: Dockerfile
     container_name: carc_omnidb_app
     restart: always
