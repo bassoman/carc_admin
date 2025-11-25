@@ -21,20 +21,34 @@ services:
       - carc_mysql_data:/var/lib/mysql
       - ./init-scripts:/docker-entrypoint-initdb.d
 
-  omnidb:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: carc_omnidb_app
+  directus:
+    image: directus/directus:latest
+    container_name: carc_directus_app
     restart: always
     ports:
-      - "8000:8080"
+      - "8055:8055"
     depends_on:
       - mysql
+    environment:
+      KEY: ${DIRECTUS_KEY:-replace-with-random-key}
+      SECRET: ${DIRECTUS_SECRET:-replace-with-random-secret}
+      
+      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL:-admin@carc.local}
+      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD:-admin}
+      
+      DB_CLIENT: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: membership
+      DB_USER: directus
+      DB_PASSWORD: directus_pass
+      
+      WEBSOCKETS_ENABLED: true
     volumes:
-      - carc_omnidb_data:/root/.omnidb
-      - ./omnidb-connections:/root/.omnidb/connections
+      - carc_directus_uploads:/directus/uploads
+      - carc_directus_extensions:/directus/extensions
 
 volumes:
   carc_mysql_data:
-  carc_omnidb_data:
+  carc_directus_uploads:
+  carc_directus_extensions:

@@ -13,6 +13,12 @@ mysql -uroot -p"${MYSQL_ROOT_PASSWORD}" <<-EOSQL
     CREATE DATABASE IF NOT EXISTS membership;
     CREATE DATABASE IF NOT EXISTS events;
 
+    -- Directus admin user (full access to membership schema)
+    CREATE USER IF NOT EXISTS 'directus'@'%' IDENTIFIED BY 'directus_pass';
+    GRANT ALL PRIVILEGES ON membership.* TO 'directus'@'%';
+    GRANT SELECT ON finance.* TO 'directus'@'%';
+    GRANT SELECT ON events.* TO 'directus'@'%';
+
     -- Treasurer role
     CREATE USER IF NOT EXISTS '${TREASURER_USER}'@'%' IDENTIFIED BY '${TREASURER_PASS}';
     GRANT SELECT, INSERT, UPDATE, DELETE ON membership.* TO '${TREASURER_USER}'@'%';

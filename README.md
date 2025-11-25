@@ -1,11 +1,11 @@
 # CARC Admin Database System
 
-Amateur radio club administration system with MySQL database and OmniDB web interface.
+Amateur radio club administration system with MySQL database and Directus web interface.
 
 ## Services
 
 - **MySQL Database**: Port 33066 (host) / 3306 (internal)
-- **OmniDB Web Interface**: http://localhost:8000
+- **Directus Admin Interface**: http://localhost:8055
 
 ## Starting the System
 
@@ -26,72 +26,70 @@ docker-compose down -v
 docker-compose up -d
 ```
 
+## First Time Setup
+
+1. Start the services: `docker-compose up -d`
+2. Wait about 30 seconds for Directus to initialize
+3. Open http://localhost:8055
+4. Log in with:
+   - **Email**: `admin@carc.local`
+   - **Password**: `AdminPass123!`
+5. Directus will automatically detect your database tables
+
 ## Database Schemas
 
 ### Membership Schema
 - `addresses` - Physical addresses (supports multiple operators per address)
 - `members` - Individual amateur radio operators with call signs
 - `emergency_contacts` - Emergency contact information
+- Views: `member_addresses`, `households`
 
 ### Finance Schema
 - `funds` - Fund categories (General, Repeater, Digipeater, EOC)
 - `transaction_types` - Types of transactions (Dues, Donations, Expenses)
 - `transactions` - Financial transaction ledger
 - `budget` - Budget planning by fund and fiscal year
+- Views: `member_payment_history`, `fund_balances`, `member_dues_status`, `annual_summary`, `monthly_summary`
 
-## Connecting to OmniDB
+## Using Directus
 
-1. Open http://localhost:8000 in your browser
-2. Log in with default OmniDB credentials
-3. Click "New Connection" (+) icon
-4. Use these settings for each role:
+### Accessing Collections (Tables)
+1. Click **Content** in the sidebar
+2. Select any collection (table) to view/edit data
+3. Click **+** to add new records
+4. Use filters and search to find specific data
 
-### Treasurer Connection
-- **Technology**: MySQL
-- **Server**: `mysql`
-- **Port**: `3306`
-- **Database**: `finance`
-- **User**: `carc_treasurer`
-- **Password**: `secure123`
+### Creating User Roles
+1. Go to **Settings** → **Roles & Permissions**
+2. Create roles for: Treasurer, Secretary, Events Manager, Auditor
+3. Configure permissions per collection
 
-### Secretary Connection
-- **Technology**: MySQL
-- **Server**: `mysql`
-- **Port**: `3306`
-- **Database**: `membership`
-- **User**: `carc_secretary`
-- **Password**: `secure456`
+### Sample Role Permissions:
+- **Treasurer**: Full access to `membership` and `finance` collections
+- **Secretary**: Read/write access to `membership` collections
+- **Events Manager**: Read-only on `membership`, full access to `events`
+- **Auditor**: Read-only access to all collections
 
-### Events Manager Connection
-- **Technology**: MySQL
-- **Server**: `mysql`
-- **Port**: `3306`
-- **Database**: `events`
-- **User**: `carc_events_manager`
-- **Password**: `secure789`
-
-### Auditor Connection (Read-Only)
-- **Technology**: MySQL
-- **Server**: `mysql`
-- **Port**: `3306`
-- **Database**: `finance` (or `membership` or `events`)
-- **User**: `carc_auditor`
-- **Password**: `readonly999`
+### Creating Forms and Layouts
+1. Go to any collection
+2. Click the **layout icon** (top right) to choose display format
+3. Click **Settings** → **Data Model** to customize fields
+4. Add field descriptions, validation rules, and display options
 
 ## Connecting from Host Machine
 
 Use port **33066** when connecting from your host machine (outside Docker):
 
 ```bash
-mysql -h localhost -P 33066 -u carc_treasurer -psecure123 finance
+mysql -h localhost -P 33066 -u carc_treasurer -psecure123 membership
 ```
 
-## User Permissions
+## MySQL User Permissions
 
-- **Treasurer**: Full access to membership and finance schemas
-- **Secretary**: Read/write access to membership schema
-- **Events Manager**: Read-only access to membership/finance, full access to events
-- **Auditor**: Read-only access to all schemas
+- **Treasurer** (`carc_treasurer`): Full access to membership and finance schemas
+- **Secretary** (`carc_secretary`): Read/write access to membership schema
+- **Events Manager** (`carc_events_manager`): Read-only to membership/finance, full access to events
+- **Auditor** (`carc_auditor`): Read-only access to all schemas
 
 ## Environment Variables
 
@@ -101,16 +99,29 @@ Edit `.env` file to change passwords and usernames:
 MYSQL_ROOT_PASSWORD=supersecret
 TREASURER_USER=carc_treasurer
 TREASURER_PASS=secure123
-SECRETARY_USER=carc_secretary
-SECRETARY_PASS=secure456
-EVENTS_USER=carc_events_manager
-EVENTS_PASS=secure789
-AUDITOR_USER=carc_auditor
-AUDITOR_PASS=readonly999
+
+DIRECTUS_ADMIN_EMAIL=admin@carc.local
+DIRECTUS_ADMIN_PASSWORD=AdminPass123!
+DIRECTUS_KEY=255d861b-5ea1-5996-9aa3-922530ec40b1
+DIRECTUS_SECRET=6116487b-cda1-52c2-b5b5-c8022c45e263
 ```
+
+**Important**: Change `DIRECTUS_KEY` and `DIRECTUS_SECRET` to random UUIDs for production use.
 
 After changing `.env`, restart with fresh volumes:
 ```bash
 docker-compose down -v
 docker-compose up -d
+```
+
+## Backup and Restore
+
+### Backup Database
+```bash
+docker exec carc_mysql_db mysqldump -u root -psupersecret --all-databases > backup.sql
+```
+
+### Restore Database
+```bash
+docker exec -i carc_mysql_db mysql -u root -psupersecret < backup.sql
 ```
