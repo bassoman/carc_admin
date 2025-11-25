@@ -3,36 +3,36 @@
     "name": "Finance - Treasurer",
     "type": "mysql",
     "host": "mysql",
-    "port": 33066,
-    "user": "${TREASURER_USER}",
-    "password": "${TREASURER_PASS}",
+    "port": 3306,
+    "user": "carc_treasurer",
+    "password": "secure123",
     "database": "finance"
   },
   {
-    "name": "Members - Secretary",
+    "name": "Membership - Secretary",
     "type": "mysql",
     "host": "mysql",
-    "port": 33066,
-    "user": "${SECRETARY_USER}",
-    "password": "${SECRETARY_PASS}",
+    "port": 3306,
+    "user": "carc_secretary",
+    "password": "secure456",
     "database": "membership"
   },
   {
     "name": "Events - Manager",
     "type": "mysql",
     "host": "mysql",
-    "port": 33066,
-    "user": "${EVENTS_USER}",
-    "password": "${EVENTS_PASS}",
+    "port": 3306,
+    "user": "carc_events_manager",
+    "password": "secure789",
     "database": "events"
   },
   {
     "name": "Auditor - Read Only",
     "type": "mysql",
     "host": "mysql",
-    "port": 33066,
-    "user": "${AUDITOR_USER}",
-    "password": "${AUDITOR_PASS}",
+    "port": 3306,
+    "user": "carc_auditor",
+    "password": "readonly999",
     "database": "finance"
   }
 ]
