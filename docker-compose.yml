@@ -22,7 +22,7 @@ services:
       - ./init-scripts:/docker-entrypoint-initdb.d
 
   directus:
-    image: directus/directus:latest
+    image: directus/directus:11.13.4
     container_name: carc_directus_app
     restart: always
     ports:

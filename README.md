@@ -32,8 +32,9 @@ docker-compose up -d
 2. Wait about 30 seconds for Directus to initialize
 3. Open http://localhost:8055
 4. Log in with:
-   - **Email**: `admin@carc.local`
+   - **Email**: `admin@example.com`
    - **Password**: `AdminPass123!`
+   - may be bassoman@gmail.com qz..
 5. Directus will automatically detect your database tables
 
 ## Database Schemas
