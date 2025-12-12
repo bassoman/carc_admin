@@ -23,7 +23,8 @@ services:
 
   directus:
     image: directus/directus:11.13.4
-    container_name: carc_directus_app
+    # container_name: carc_directus_app
+    container_name: directus_demo_app
     restart: always
     ports:
       - "8055:8055"
@@ -39,7 +40,7 @@ services:
       DB_CLIENT: mysql
       DB_HOST: mysql
       DB_PORT: 3306
-      DB_DATABASE: membership
+      DB_DATABASE: directus_demo
       DB_USER: directus
       DB_PASSWORD: directus_pass
       
