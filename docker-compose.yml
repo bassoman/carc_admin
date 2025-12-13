@@ -1,25 +1,20 @@
 # version: '3.8'
 
 services:
-  mysql:
-    image: mysql:8.0
+  postgres:
+    image: postgres:15
     container_name: directus_demo_db
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
-      TREASURER_USER: ${TREASURER_USER:-treasurer}
-      TREASURER_PASS: ${TREASURER_PASS:-treasurer_pass}
-      SECRETARY_USER: ${SECRETARY_USER:-secretary}
-      SECRETARY_PASS: ${SECRETARY_PASS:-secretary_pass}
-      EVENTS_USER: ${EVENTS_USER:-events_mgr}
-      EVENTS_PASS: ${EVENTS_PASS:-events_pass}
-      AUDITOR_USER: ${AUDITOR_USER:-auditor}
-      AUDITOR_PASS: ${AUDITOR_PASS:-auditor_pass}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rootpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-directus_demo}
     ports:
-      - "33066:3306"
+      - "5432:5432"
     volumes:
-      - carc_mysql_data:/var/lib/mysql
-      - ./init-scripts:/docker-entrypoint-initdb.d
+      - carc_postgres_data:/var/lib/postgresql/data
+      # The init script is MySQL specific, so it is commented out for Postgres.
+      - ./init-scripts/postgres:/docker-entrypoint-initdb.d
 
   directus:
     image: directus/directus:11.13.4
@@ -29,7 +24,7 @@ services:
     ports:
       - "8055:8055"
     depends_on:
-      - mysql
+      - postgres
     environment:
       KEY: ${DIRECTUS_KEY:-replace-with-random-key}
       SECRET: ${DIRECTUS_SECRET:-replace-with-random-secret}
@@ -37,19 +32,19 @@ services:
       ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL:-admin@carc.local}
       ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD:-admin}
       
-      DB_CLIENT: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: directus_demo
-      DB_USER: directus
-      DB_PASSWORD: directus_pass
+      DB_CLIENT: 'pg'
+      DB_HOST: 'postgres'
+      DB_PORT: '5432'
+      DB_DATABASE: ${POSTGRES_DB:-directus_demo}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-rootpassword}
       
-      WEBSOCKETS_ENABLED: true
+      WEBSOCKETS_ENABLED: 'true'
     volumes:
       - carc_directus_uploads:/directus/uploads
       - carc_directus_extensions:/directus/extensions
 
 volumes:
-  carc_mysql_data:
+  carc_postgres_data:
   carc_directus_uploads:
   carc_directus_extensions:
