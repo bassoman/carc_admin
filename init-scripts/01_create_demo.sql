@@ -2,7 +2,16 @@
 -- Schema directus_demo
 -- -----------------------------------------------------
 CREATE SCHEMA IF NOT EXISTS `directus_demo` DEFAULT CHARACTER SET utf8mb4;
+
+-- Create the user for Directus
+CREATE USER IF NOT EXISTS 'directus'@'%' IDENTIFIED BY 'directus_pass';
+GRANT ALL PRIVILEGES ON `directus_demo`.* TO 'directus'@'%';
+FLUSH PRIVILEGES;
+
 USE `directus_demo`;
+
+-- Disable foreign key checks to allow dropping tables in any order
+SET FOREIGN_KEY_CHECKS = 0;
 
 --
 -- Table structure for table `authors`
@@ -60,14 +69,26 @@ INSERT INTO `posts` (`title`, `content`, `published_on`, `author_id`, `status`) 
 ('Another Great Post', 'Content for a second published post by Alice.', NOW(), 1, 'published');
 
 -- -----------------------------------------------------
--- View Definition
+-- Materialized Summary Table (Alternative to View)
 -- -----------------------------------------------------
 
--- Create a view to show only published posts, including the author's name
--- This demonstrates a simple JOIN operation visible in Directus as a read-only collection.
--- 
+-- Drop the old view if it exists (cleanup)
 DROP VIEW IF EXISTS `published_posts_view`;
-CREATE VIEW `published_posts_view` AS
+
+-- Create a real table to hold the summary data
+-- This ensures Directus can manage it easily with a proper Primary Key.
+DROP TABLE IF EXISTS `published_posts_summary`;
+CREATE TABLE `published_posts_summary` (
+  `post_id` INT UNSIGNED NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `published_on` DATETIME NULL,
+  `author_name` VARCHAR(255) NOT NULL,
+  `author_email` VARCHAR(255) NOT NULL,
+  PRIMARY KEY (`post_id`)
+) ENGINE = InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Populate the table with current data
+INSERT INTO `published_posts_summary`
 SELECT
     p.id AS post_id,
     p.title,
@@ -80,3 +101,6 @@ JOIN
     `authors` a ON p.author_id = a.id
 WHERE
     p.status = 'published';
+
+-- Re-enable foreign key checks
+SET FOREIGN_KEY_CHECKS = 1;

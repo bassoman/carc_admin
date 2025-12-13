@@ -1,9 +1,9 @@
-version: '3.8'
+# version: '3.8'
 
 services:
   mysql:
     image: mysql:8.0
-    container_name: carc_mysql_db
+    container_name: directus_demo_db
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
