@@ -1,10 +1,10 @@
 # CARC Admin Database System
 
-Amateur radio club administration system with MySQL database and Directus web interface.
+Amateur radio club administration system with PostgreSQL database and Directus web interface.
 
 ## Services
 
-- **MySQL Database**: Port 33066 (host) / 3306 (internal)
+- **PostgreSQL Database**: Port 5432 (host) / 5432 (internal)
 - **Directus Admin Interface**: http://localhost:8055
 
 ## Starting the System
@@ -32,8 +32,8 @@ docker-compose up -d
 2. Wait about 30 seconds for Directus to initialize
 3. Open http://localhost:8055
 4. Log in with:
-   - **Email**: `admin@example.com`
-   - **Password**: `AdminPass123!`
+   - **Email**: `admin@carc.local`
+   - **Password**: `admin`
    - may be bassoman@gmail.com qz..
 5. Directus will automatically detect your database tables
 
@@ -79,13 +79,13 @@ docker-compose up -d
 
 ## Connecting from Host Machine
 
-Use port **33066** when connecting from your host machine (outside Docker):
+Use port **5432** when connecting from your host machine (outside Docker):
 
 ```bash
-mysql -h localhost -P 33066 -u carc_treasurer -psecure123 membership
+psql -h localhost -p 5432 -U postgres -d directus_demo
 ```
 
-## MySQL User Permissions
+## PostgreSQL User Permissions
 
 - **Treasurer** (`carc_treasurer`): Full access to membership and finance schemas
 - **Secretary** (`carc_secretary`): Read/write access to membership schema
@@ -97,12 +97,12 @@ mysql -h localhost -P 33066 -u carc_treasurer -psecure123 membership
 Edit `.env` file to change passwords and usernames:
 
 ```
-MYSQL_ROOT_PASSWORD=supersecret
-TREASURER_USER=carc_treasurer
-TREASURER_PASS=secure123
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=rootpassword
+POSTGRES_DB=directus_demo
 
 DIRECTUS_ADMIN_EMAIL=admin@carc.local
-DIRECTUS_ADMIN_PASSWORD=AdminPass123!
+DIRECTUS_ADMIN_PASSWORD=admin
 DIRECTUS_KEY=255d861b-5ea1-5996-9aa3-922530ec40b1
 DIRECTUS_SECRET=6116487b-cda1-52c2-b5b5-c8022c45e263
 ```
@@ -119,10 +119,10 @@ docker-compose up -d
 
 ### Backup Database
 ```bash
-docker exec carc_mysql_db mysqldump -u root -psupersecret --all-databases > backup.sql
+docker exec directus_demo_db pg_dump -U postgres directus_demo > backup.sql
 ```
 
 ### Restore Database
 ```bash
-docker exec -i carc_mysql_db mysql -u root -psupersecret < backup.sql
+docker exec -i directus_demo_db psql -U postgres -d directus_demo < backup.sql
 ```
